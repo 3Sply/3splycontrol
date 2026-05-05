@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio · Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #2E2EFF;
+  --white: #F5F5F0;
+  --black: #0A0A0A;
+  --gray: #8A8A8A;
+  --gray-light: #BBBBB5;
+  --border: #E0E0DA;
+  --card-bg: #FAFAF8;
+  --danger: #FF3B30;
+  --success: #00C060;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── UTILS ─────────────────────────────── */
+.hidden { display: none !important; }
+
+button { cursor: pointer; font-family: inherit; border: none; }
+input, textarea { font-family: inherit; }
+
+/* ─── HEADER ─────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 48px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--black);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.logo-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--blue);
+  border-radius: 50%;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-pill {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 20px;
+  border-radius: 100px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+}
+
+.btn-pill-dark {
+  background: var(--black);
+  color: var(--white);
+}
+.btn-pill-dark:hover { background: var(--blue); transform: translateY(-1px); }
+
+.btn-pill-ghost {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--border);
+}
+.btn-pill-ghost:hover { color: var(--black); border-color: var(--black); }
+
+/* ─── MAIN ─────────────────────────────── */
+#app { flex: 1; }
+
+/* ════════════════════════════════════════════
+   ADMIN VIEW
+════════════════════════════════════════════ */
+#view-admin {
+  display: flex;
+  min-height: calc(100vh - 73px);
+}
+
+/* ── Sidebar ── */
+.admin-sidebar {
+  width: 300px;
+  min-width: 300px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+}
+
+.sidebar-head {
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--black);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.btn-icon:hover { background: var(--blue); }
+.btn-icon svg { pointer-events: none; }
+
+.client-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.client-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.client-item:hover { background: var(--card-bg); }
+.client-item.active { background: #EEEEE8; }
+
+.client-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gray);
+  flex-shrink: 0;
+}
+
+.client-info { flex: 1; min-width: 0; }
+
+.client-item-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--black);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.client-item-count {
+  font-size: 11px;
+  color: var(--gray-light);
+  margin-top: 2px;
+}
+
+.client-item-delete {
+  opacity: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.client-item:hover .client-item-delete { opacity: 1; }
+.client-item-delete:hover { background: #FFF0EE; }
+
+.empty-list {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--gray-light);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ── Admin Main Panel ── */
+.admin-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 48px;
+}
+
+.admin-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 400px;
+  text-align: center;
+  gap: 12px;
+}
+
+.placeholder-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.placeholder-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.placeholder-sub {
+  font-size: 14px;
+  color: var(--gray);
+  max-width: 280px;
+  line-height: 1.6;
+}
+
+/* ── Client Editor ── */
+.client-editor { display: flex; flex-direction: column; gap: 40px; }
+
+.editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.editor-name-wrap { flex: 1; }
+
+.editor-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 10px;
+}
+
+.editor-name-input {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: var(--black);
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 4px;
+  transition: border-color 0.2s;
+  line-height: 1.1;
+}
+.editor-name-input:focus { border-color: var(--blue); }
+.editor-name-input::placeholder { color: var(--border); }
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.btn-link-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 18px;
+  border-radius: 100px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--black);
+  transition: all 0.2s;
+}
+.btn-link-copy:hover { border-color: var(--blue); color: var(--blue); }
+.btn-link-copy.copied { background: #E8FFE8; border-color: var(--success); color: var(--success); }
+
+/* ── Files Section ── */
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+/* ── File Grid (admin) ── */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.file-card-admin {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.file-card-admin:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-color: #D0D0CA; }
+
+.file-card-thumb {
+  aspect-ratio: 16/9;
+  background: #EEEEE9;
+  overflow: hidden;
+  position: relative;
+}
+
+.file-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.file-card-admin:hover .file-card-thumb img { transform: scale(1.04); }
+
+.thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #E8E8E3 0%, #D8D8D2 100%);
+}
+
+.file-card-body {
+  padding: 16px;
+}
+
+.file-card-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-card-desc {
+  font-size: 12px;
+  color: var(--gray);
+  margin-bottom: 12px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-height: 32px;
+}
+
+.file-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-sm {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 8px;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+
+.btn-sm-ghost {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--gray);
+}
+.btn-sm-ghost:hover { color: var(--black); border-color: #C0C0BA; }
+
+.btn-sm-danger {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--gray-light);
+}
+.btn-sm-danger:hover { color: var(--danger); border-color: var(--danger); background: #FFF5F5; }
+
+/* Add file card */
+.file-card-add {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--gray-light);
+}
+.file-card-add:hover { border-color: var(--blue); color: var(--blue); background: #FAFAFF; }
+
+.file-card-add span {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* ════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 36px;
+  width: 100%;
+  max-width: 520px;
+  transform: translateY(16px);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 28px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.form-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.form-input {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--black);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-input:focus { border-color: var(--blue); }
+.form-input::placeholder { color: var(--gray-light); }
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.thumb-preview-wrap {
+  aspect-ratio: 16/9;
+  background: #EEEEE9;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  margin-top: 8px;
+}
+.thumb-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.thumb-preview-wrap img.loaded { display: block; }
+.thumb-preview-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray-light);
+  font-size: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 28px;
+}
+
+/* ════════════════════════════════════════════
+   CLIENT VIEW
+════════════════════════════════════════════ */
+#view-client { display: flex; flex-direction: column; min-height: 100vh; }
+
+.client-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.client-view-main {
+  flex: 1;
+  padding: 64px 48px 48px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.client-page-header {
+  margin-bottom: 64px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.client-label-tag {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 12px;
+}
+
+.client-big-name {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(48px, 7vw, 84px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 0.9;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.client-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 100px;
+  vertical-align: middle;
+  margin-top: 8px;
+}
+
+.delivery-section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fadeUp 0.5s 0.1s ease both;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+.delivery-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Delivery Grid ── */
+.delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  animation: fadeUp 0.5s 0.2s ease both;
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.delivery-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+}
+.delivery-card:hover { background: var(--card-bg); border-color: #C8C8C2; box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
+.delivery-card:hover .delivery-thumb-inner { transform: scale(1.02); }
+.delivery-card:hover .delivery-download-hint { opacity: 1; transform: translateY(0); }
+
+.delivery-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.delivery-asset-tag {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.delivery-thumb-wrap {
+  aspect-ratio: 16/10;
+  background: #EEEEE9;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.delivery-thumb-inner {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delivery-thumb-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.delivery-thumb-gradient {
+  background: linear-gradient(135deg, #E8E8E3 0%, #D8D8D2 100%);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delivery-download-hint {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 100px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.25s ease;
+  pointer-events: none;
+}
+
+.delivery-card-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.delivery-asset-desc {
+  font-size: 12px;
+  color: var(--gray);
+  font-weight: 400;
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* Accent colors */
+.delivery-card:nth-child(3n+1) .delivery-thumb-gradient { background: linear-gradient(135deg, #E0E0FF 0%, #C8C8F8 100%); }
+.delivery-card:nth-child(3n+2) .delivery-thumb-gradient { background: linear-gradient(135deg, #E0FFE8 0%, #C8F0D0 100%); }
+.delivery-card:nth-child(3n+0) .delivery-thumb-gradient { background: linear-gradient(135deg, #FFE8E0 0%, #F0D0C8 100%); }
+
+/* Upload label */
+.upload-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--gray);
+  transition: all 0.2s;
+  width: fit-content;
+}
+.upload-label:hover { border-color: var(--blue); color: var(--blue); background: #FAFAFF; }
+.upload-label input { display: none; }
+
+/* 404 */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 16px;
+  text-align: center;
+  padding: 48px;
+}
+.not-found-code {
+  font-family: 'Syne', sans-serif;
+  font-size: 80px;
+  font-weight: 800;
+  letter-spacing: -4px;
+  color: var(--border);
+}
+.not-found-msg {
+  font-size: 16px;
+  color: var(--gray);
+}
+
+/* ── Client Footer ── */
+.client-footer {
+  padding: 24px 48px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-note {
+  font-size: 12px;
+  color: var(--gray);
+}
+.footer-note strong { color: var(--black); font-weight: 500; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  background: var(--black);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  z-index: 3000;
+  transform: translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── ANIMATIONS ─────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── RESPONSIVE ─────────────────────────── */
+@media (max-width: 900px) {
+  .app-header, .client-header, .client-footer { padding: 20px 24px; }
+  .client-view-main { padding: 40px 24px; }
+  .admin-sidebar { width: 240px; min-width: 240px; }
+  .admin-main { padding: 32px 28px; }
+  .delivery-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  #view-admin { flex-direction: column; }
+  .admin-sidebar { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid var(--border); }
+  .delivery-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FILE MODAL -->
+<div class="modal-overlay" id="modal-file">
+  <div class="modal">
+    <div class="modal-title" id="modal-file-title">Add file</div>
+
+    <div class="form-group">
+      <label class="form-label">File name</label>
+      <input class="form-input" id="f-name" placeholder="E.g. Key Art 4K" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Resolution (optional)</label>
+      <input class="form-input" id="f-res" placeholder="E.g. 3840 × 2160" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Preview image</label>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input class="form-input" id="f-thumb" placeholder="Paste a URL... or upload below" type="url" oninput="previewThumb()">
+        <label class="upload-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload from PC
+          <input type="file" accept="image/*" onchange="handleImageUpload(this)">
+        </label>
+      </div>
+      <div class="thumb-preview-wrap">
+        <img id="f-thumb-preview" src="" alt="">
+        <div class="thumb-preview-empty" id="f-thumb-empty">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Download link</label>
+      <input class="form-input" id="f-link" placeholder="https://drive.google.com/..." type="url">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description (optional)</label>
+      <textarea class="form-input" id="f-desc" placeholder="E.g. Use in map / print"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-pill btn-pill-ghost" onclick="closeModal('modal-file')">Cancel</button>
+      <button class="btn-pill btn-pill-dark" onclick="saveFile()">Save file</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-title">New client</div>
+    <div class="form-group">
+      <label class="form-label">Client name</label>
+      <input class="form-input" id="c-name" placeholder="E.g. Acme Corp" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description (optional)</label>
+      <textarea class="form-input" id="c-desc" placeholder="Additional info"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-pill btn-pill-ghost" onclick="closeModal('modal-client')">Cancel</button>
+      <button class="btn-pill btn-pill-dark" onclick="saveClient()">Create client</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP ROOT -->
+<div id="app"></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────
+const STATE_KEY = 'studio_delivery_v1';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || { clients: [] };
+  } catch { return { clients: [] }; }
+}
+
+function saveState(s) {
+  localStorage.setItem(STATE_KEY, JSON.stringify(s));
+}
+
+let state = loadState();
+let activeClientId = null;
+let editingFileId = null;
+let currentThumb = ''; // tracks current thumb: base64 from upload OR url typed
+
+// ─── ROUTER ────────────────────────────────────────────────────────────────
+function getRoute() {
+  const hash = location.hash.slice(1); // e.g. '/client/abc123' or ''
+  if (!hash || hash === '/admin') return { view: 'admin' };
+  const m = hash.match(/^\/client\/([^/]+)/);
+  if (m) return { view: 'client', id: m[1] };
+  return { view: 'admin' };
+}
+
+function navigate(path) {
+  location.hash = path;
+}
+
+window.addEventListener('hashchange', render);
+
+function render() {
+  const route = getRoute();
+  if (route.view === 'client') {
+    renderClientView(route.id);
+  } else {
+    renderAdminView();
+  }
+}
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function uid() {
+  return Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+}
+
+function slugify(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + uid();
+}
+
+function getClient(id) {
+  return state.clients.find(c => c.id === id);
+}
+
+function toast(msg, dur = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function formatDate(ts) {
+  return new Date(ts).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// ─── MODAL ─────────────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target === el) closeModal(el.id);
+  });
+});
+
+// ─── CLIENT CRUD ────────────────────────────────────────────────────────────
+function openNewClientModal() {
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-desc').value = '';
+  openModal('modal-client');
+  setTimeout(() => document.getElementById('c-name').focus(), 100);
+}
+
+function saveClient() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { toast('Name is required'); return; }
+
+  const client = {
+    id: slugify(name),
+    name,
+    desc: document.getElementById('c-desc').value.trim(),
+    files: [],
+    createdAt: Date.now()
+  };
+
+  state.clients.unshift(client);
+  saveState(state);
+  closeModal('modal-client');
+  activeClientId = client.id;
+  renderAdminView();
+  toast('Client created ✓');
+}
+
+function deleteClient(id, e) {
+  e.stopPropagation();
+  if (!confirm('Remove client and all files?')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  if (activeClientId === id) activeClientId = null;
+  saveState(state);
+  renderAdminView();
+  toast('Client removed');
+}
+
+function selectClient(id) {
+  activeClientId = id;
+  renderAdminMain();
+}
+
+// ─── FILE CRUD ──────────────────────────────────────────────────────────────
+function openAddFileModal() {
+  if (!activeClientId) return;
+  editingFileId = null;
+  currentThumb = '';
+  document.getElementById('modal-file-title').textContent = 'Add file';
+  ['f-name','f-res','f-link','f-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-thumb').value = '';
+  resetThumbPreview();
+  openModal('modal-file');
+  setTimeout(() => document.getElementById('f-name').focus(), 100);
+}
+
+function openEditFileModal(fileId) {
+  const client = getClient(activeClientId);
+  const file = client.files.find(f => f.id === fileId);
+  if (!file) return;
+  editingFileId = fileId;
+  currentThumb = file.thumb || '';
+  document.getElementById('modal-file-title').textContent = 'Edit file';
+  document.getElementById('f-name').value = file.name;
+  document.getElementById('f-res').value = file.res || '';
+  // If thumb is a URL (not base64), populate the URL field; if base64, just show preview
+  if (currentThumb && !currentThumb.startsWith('data:')) {
+    document.getElementById('f-thumb').value = currentThumb;
+  } else {
+    document.getElementById('f-thumb').value = '';
+  }
+  document.getElementById('f-link').value = file.link;
+  document.getElementById('f-desc').value = file.desc || '';
+  // Show existing thumb in preview
+  if (currentThumb) {
+    const img = document.getElementById('f-thumb-preview');
+    const empty = document.getElementById('f-thumb-empty');
+    img.src = currentThumb;
+    img.classList.add('loaded');
+    empty.style.display = 'none';
+  } else {
+    resetThumbPreview();
+  }
+  openModal('modal-file');
+}
+
+function saveFile() {
+  const name = document.getElementById('f-name').value.trim();
+  const link = document.getElementById('f-link').value.trim();
+  if (!name) { toast('Name is required'); return; }
+  if (!link) { toast('Link is required'); return; }
+
+  const client = getClient(activeClientId);
+  // currentThumb is updated by handleImageUpload (base64) and previewThumb (url)
+  // Always use currentThumb as the definitive value
+  const file = {
+    id: editingFileId || uid(),
+    name,
+    res: document.getElementById('f-res').value.trim(),
+    thumb: currentThumb,
+    link,
+    desc: document.getElementById('f-desc').value.trim(),
+    addedAt: Date.now()
+  };
+
+  if (editingFileId) {
+    const idx = client.files.findIndex(f => f.id === editingFileId);
+    client.files[idx] = { ...client.files[idx], ...file };
+  } else {
+    client.files.push(file);
+  }
+
+  saveState(state);
+  closeModal('modal-file');
+  renderAdminMain();
+  toast(editingFileId ? 'File updated ✓' : 'File added ✓');
+}
+
+function deleteFile(fileId) {
+  const client = getClient(activeClientId);
+  client.files = client.files.filter(f => f.id !== fileId);
+  saveState(state);
+  renderAdminMain();
+  toast('File removed');
+}
+
+// ─── THUMB PREVIEW ──────────────────────────────────────────────────────────
+function previewThumb() {
+  const url = document.getElementById('f-thumb').value.trim();
+  const img = document.getElementById('f-thumb-preview');
+  const empty = document.getElementById('f-thumb-empty');
+  if (url) {
+    img.onload = () => {
+      img.classList.add('loaded');
+      empty.style.display = 'none';
+      currentThumb = url; // URL confirmed valid
+    };
+    img.onerror = () => {
+      resetThumbPreview();
+      currentThumb = '';
+    };
+    img.src = url;
+  } else {
+    resetThumbPreview();
+    currentThumb = '';
+  }
+}
+
+function resetThumbPreview() {
+  const img = document.getElementById('f-thumb-preview');
+  const empty = document.getElementById('f-thumb-empty');
+  img.classList.remove('loaded');
+  img.src = '';
+  empty.style.display = 'flex';
+}
+
+function handleImageUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('f-thumb-preview');
+    const empty = document.getElementById('f-thumb-empty');
+    img.src = e.target.result;
+    img.classList.add('loaded');
+    empty.style.display = 'none';
+    document.getElementById('f-thumb').value = '';
+    currentThumb = e.target.result; // store base64 as source of truth
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── CLIENT NAME EDIT ───────────────────────────────────────────────────────
+function handleNameEdit(id, value) {
+  const client = getClient(id);
+  client.name = value || client.name;
+  saveState(state);
+  renderAdminSidebar();
+}
+
+// ─── LINK COPY ──────────────────────────────────────────────────────────────
+function copyClientLink(id) {
+  const url = `${location.origin}${location.pathname}#/client/${id}`;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.querySelector('.btn-link-copy');
+    if (btn) {
+      btn.classList.add('copied');
+      btn.querySelector('span').textContent = 'Link copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.querySelector('span').textContent = 'Copy link';
+      }, 2000);
+    }
+    toast('Link copied to clipboard');
+  }).catch(() => {
+    toast('Could not copy link');
+  });
+}
+
+// ─── RENDER: ADMIN VIEW ─────────────────────────────────────────────────────
+function renderAdminView() {
+  document.getElementById('app').innerHTML = `
+    <header class="app-header">
+      <div class="logo" onclick="navigate('#/admin')">
+        studio<div class="logo-dot"></div>
+      </div>
+      <div class="header-actions">
+        <span style="font-size:12px;color:var(--gray);letter-spacing:0.04em;">Admin Panel</span>
+      </div>
+    </header>
+
+    <div id="view-admin">
+      <aside class="admin-sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-title">Clients</span>
+          <button class="btn-icon" onclick="openNewClientModal()" title="New client">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+              <line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/>
+            </svg>
+          </button>
+        </div>
+        <div class="client-list" id="sidebar-client-list"></div>
+      </aside>
+      <main class="admin-main" id="admin-main-panel"></main>
+    </div>
+  `;
+  renderAdminSidebar();
+  renderAdminMain();
+}
+
+function renderAdminSidebar() {
+  const list = document.getElementById('sidebar-client-list');
+  if (!list) return;
+
+  if (!state.clients.length) {
+    list.innerHTML = `<div class="empty-list">No clients yet.<br>Create the first one by clicking +</div>`;
+    return;
+  }
+
+  list.innerHTML = state.clients.map(c => `
+    <div class="client-item ${c.id === activeClientId ? 'active' : ''}" onclick="selectClient('${c.id}')">
+      <div class="client-avatar">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="client-info">
+        <div class="client-item-name">${escHtml(c.name)}</div>
+        <div class="client-item-count">${c.files.length} ${c.files.length === 1 ? 'file' : 'files'}</div>
+      </div>
+      <button class="client-item-delete" onclick="deleteClient('${c.id}', event)" title="Remove">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/>
+        </svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderAdminMain() {
+  const panel = document.getElementById('admin-main-panel');
+  if (!panel) return;
+
+  renderAdminSidebar();
+
+  if (!activeClientId) {
+    panel.innerHTML = `
+      <div class="admin-placeholder">
+        <div class="placeholder-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gray)" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <div class="placeholder-title">Select a client</div>
+        <p class="placeholder-sub">Choose a client from the list or create a new one to start adding files.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const client = getClient(activeClientId);
+  if (!client) { activeClientId = null; renderAdminMain(); return; }
+
+  panel.innerHTML = `
+    <div class="client-editor">
+      <div class="editor-header">
+        <div class="editor-name-wrap">
+          <div class="editor-label">Client name</div>
+          <input
+            class="editor-name-input"
+            value="${escHtml(client.name)}"
+            placeholder="Client name"
+            oninput="handleNameEdit('${client.id}', this.value)"
+          >
+        </div>
+        <div class="editor-actions">
+          <button class="btn-link-copy" onclick="copyClientLink('${client.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>Copy link</span>
+          </button>
+          <button class="btn-pill btn-pill-ghost" onclick="window.open('#/client/${client.id}', '_blank')">
+            Preview →
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-bar">
+          <span class="section-label">Delivery files</span>
+          <button class="btn-icon" onclick="openAddFileModal()" title="Add file">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+              <line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="file-grid">
+          ${client.files.map(f => `
+            <div class="file-card-admin">
+              <div class="file-card-thumb">
+                ${f.thumb
+                  ? `<img src="${escHtml(f.thumb)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+                  : ''
+                }
+                <div class="thumb-placeholder" style="${f.thumb ? 'display:none' : ''}">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="file-card-body">
+                <div class="file-card-name">${escHtml(f.name)}</div>
+                ${f.res ? `<div style="font-size:11px;color:var(--gray-light);margin-bottom:4px;font-weight:500;letter-spacing:0.04em;">${escHtml(f.res)}</div>` : ''}
+                <div class="file-card-desc">${f.desc ? escHtml(f.desc) : '<span style="color:var(--border)">Sem descrição</span>'}</div>
+                <div class="file-card-actions">
+                  <button class="btn-sm btn-sm-ghost" onclick="openEditFileModal('${f.id}')">Edit</button>
+                  <a href="${escHtml(f.link)}" target="_blank" rel="noopener" class="btn-sm btn-sm-ghost" style="text-decoration:none;display:inline-block;">↗ Link</a>
+                  <button class="btn-sm btn-sm-danger" onclick="deleteFile('${f.id}')">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          <div class="file-card-add" onclick="openAddFileModal()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add file</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── RENDER: CLIENT VIEW ─────────────────────────────────────────────────────
+function renderClientView(id) {
+  const client = getClient(id);
+
+  document.getElementById('app').innerHTML = `
+    <div id="view-client">
+      <header class="client-header" style="display:none;"></header>
+
+      ${client ? renderClientContent(client) : renderNotFound()}
+
+      <footer class="client-footer">
+        <p class="footer-note">
+          ${client ? `Delivered on <strong>${formatDate(Date.now())}</strong> · Valid for 30 days` : ''}
+        </p>
+        <p class="footer-note" style="color:var(--gray-light)">studio© 2026</p>
+      </footer>
+    </div>
+  `;
+}
+
+function renderClientContent(client) {
+  return `
+    <main class="client-view-main">
+      <div class="client-page-header">
+        <h1 class="client-big-name">
+          ${escHtml(client.name)}
+        </h1>
+        ${client.desc ? `<p style="margin-top:16px;color:var(--gray);font-size:14px;max-width:480px;line-height:1.6;">${escHtml(client.desc)}</p>` : ''}
+      </div>
+
+      ${client.files.length ? `
+        <p class="delivery-section-label">Delivery files</p>
+        <div class="delivery-grid">
+          ${client.files.map(f => `
+            <a
+              href="${escHtml(f.link)}"
+              target="_blank"
+              rel="noopener"
+              class="delivery-card"
+            >
+              <div class="delivery-card-top">
+                <span class="delivery-asset-tag">${escHtml(f.name)}</span>
+                ${f.res ? `<span style="font-size:11px;font-weight:500;color:var(--gray);background:#F0F0EC;padding:4px 10px;border-radius:100px;letter-spacing:0.04em;white-space:nowrap;">${escHtml(f.res)}</span>` : ''}
+              </div>
+              <div class="delivery-thumb-wrap">
+                <div class="delivery-thumb-inner">
+                  ${f.thumb
+                    ? `<img src="${escHtml(f.thumb)}" alt="${escHtml(f.name)}" onerror="this.style.display='none';this.parentElement.querySelector('.delivery-thumb-gradient').style.display='flex'">`
+                    : ''
+                  }
+                  <div class="delivery-thumb-gradient" style="${f.thumb ? 'display:none' : ''}">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5" opacity="0.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                  </div>
+                </div>
+                <span class="delivery-download-hint">↓ Download</span>
+              </div>
+              <div class="delivery-card-meta">
+                ${f.desc ? `<span class="delivery-asset-desc">${escHtml(f.desc)}</span>` : '<span></span>'}
+                <span style="white-space:nowrap;font-size:12px;font-weight:500;color:var(--blue);flex-shrink:0;">↓ Download</span>
+              </div>
+            </a>
+          `).join('')}
+        </div>
+      ` : `
+        <div style="padding:80px 0;text-align:center;color:var(--gray-light);">
+          <p style="font-size:14px;">No files available yet.</p>
+        </div>
+      `}
+    </main>
+  `;
+}
+
+function renderNotFound() {
+  return `
+    <div class="not-found">
+      <div class="not-found-code">404</div>
+      <p class="not-found-msg">This delivery link does not exist or has expired.</p>
+      <button class="btn-pill btn-pill-ghost" onclick="navigate('#/admin')" style="margin-top:8px;">Go to dashboard</button>
+    </div>
+  `;
+}
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ─── KEYBOARD ───────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('modal-file');
+    closeModal('modal-client');
+  }
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
